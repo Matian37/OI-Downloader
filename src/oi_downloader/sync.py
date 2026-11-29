@@ -115,8 +115,9 @@ def _save_solution(task: Task, repo_path: Path, website: Website) -> Path:
     subm_file_path = _gen_subm_file_path(repo_path, task)
     subm_file_path.parent.mkdir(parents=True, exist_ok=True)
 
+    code = website.read_submission_code(task.submission_id)
     with subm_file_path.open("w", encoding="utf-8") as f:
-        f.write(website.read_submission_code(task.submission_id))
+        f.write(code)
 
     return subm_file_path
 

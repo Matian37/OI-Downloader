@@ -270,6 +270,20 @@ class TestSaveSolution:
         assert path.read_text() == "new code"
         assert wr.read_submission_code.call_count == 2
 
+    def test_read_submission_error(self, tmp_path: Path, mocker: MockerFixture) -> None:
+        wr = mocker.Mock()
+        wr.read_submission_code.side_effect = Exception("Submission read error")
+
+        task = make_task(shortname="sho", score=42, submission_id=3)
+
+        with pytest.raises(Exception, match="Submission read error"):
+            _save_solution(task, tmp_path, wr)
+
+        assert wr.read_submission_code.call_count == 1
+
+        path = _gen_subm_file_path(tmp_path, task)
+        assert not path.exists()
+
 
 @dataclass
 class SyncRun:
